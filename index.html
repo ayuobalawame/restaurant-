@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم معتز - قائمة الطعام</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: #c41e3a;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+        
+        .category-btn {
+            background-color: #fff;
+            border: 2px solid #c41e3a;
+            color: #c41e3a;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .category-btn:hover, .category-btn.active {
+            background-color: #c41e3a;
+            color: white;
+        }
+        
+        .menu-section {
+            display: none;
+            margin-bottom: 2rem;
+        }
+        
+        .menu-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            color: #c41e3a;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #c41e3a;
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .menu-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-name {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-price {
+            color: #c41e3a;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .add-btn {
+            background-color: #c41e3a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .add-btn:hover {
+            background-color: #a01a2f;
+        }
+        
+        .cart-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .cart-btn {
+            background-color: #c41e3a;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ffc107;
+            color: #333;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            color: #c41e3a;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background-color: #c41e3a;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .tables-container {
+            display: none;
+            margin-top: 1rem;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .table-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .table-btn.selected {
+            background-color: #c41e3a;
+            color: white;
+            border-color: #c41e3a;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .tables-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>مطعم معتز - قائمة الطعام</h1>
+    </header>
+    
+    <div class="container">
+        <div class="categories">
+            <button class="category-btn active" data-category="sandwiches">السندوتشات</button>
+            <button class="category-btn" data-category="kentucky">كنتتاكي</button>
+            <button class="category-btn" data-category="pastries-small">معجنات حجم صغير</button>
+            <button class="category-btn" data-category="pastries-large">معجنات حجم كبير</button>
+            <button class="category-btn" data-category="meals">وجبات</button>
+            <button class="category-btn" data-category="boxes">بوكسات</button>
+            <button class="category-btn" data-category="falafel">فلافل</button>
+            <button class="category-btn" data-category="extras">إضافات</button>
+        </div>
+        
+        <!-- السندوتشات -->
+        <div class="menu-section active" id="sandwiches">
+            <h2 class="section-title">السندوتشات</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">همبرجر لحم</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="همبرجر لحم" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">كبده</div>
+                    <div class="item-price">12 د.ل</div>
+                    <button class="add-btn" data-name="كبده" data-price="12">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">كباب لحم</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="كباب لحم" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">إستيك دجاج</div>
+                    <div class="item-price">9 د.ل</div>
+                    <button class="add-btn" data-name="إستيك دجاج" data-price="9">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">شييش طاووق</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="شييش طاووق" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">إستيك لحم</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="إستيك لحم" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بانية</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="بانية" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">توستر لحم</div>
+                    <div class="item-price">12 د.ل</div>
+                    <button class="add-btn" data-name="توستر لحم" data-price="12">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">زنجر معتز</div>
+                    <div class="item-price">12 د.ل</div>
+                    <button class="add-btn" data-name="زنجر معتز" data-price="12">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">توستر صاروخ</div>
+                    <div class="item-price">14 د.ل</div>
+                    <button class="add-btn" data-name="توستر صاروخ" data-price="14">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">توستر</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="توستر" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مايتي زنجر</div>
+                    <div class="item-price">14 د.ل</div>
+                    <button class="add-btn" data-name="مايتي زنجر" data-price="14">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طابونه</div>
+                    <div class="item-price">9 د.ل</div>
+                    <button class="add-btn" data-name="طابونه" data-price="9">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">لافينو</div>
+                    <div class="item-price">12 د.ل</div>
+                    <button class="add-btn" data-name="لافينو" data-price="12">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مكسكانو</div>
+                    <div class="item-price">9 د.ل</div>
+                    <button class="add-btn" data-name="مكسكانو" data-price="9">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">كرسي</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="كرسي" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">همبرجر دبل</div>
+                    <div class="item-price">14 د.ل</div>
+                    <button class="add-btn" data-name="همبرجر دبل" data-price="14">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">كباب دجاج</div>
+                    <div class="item-price">9 د.ل</div>
+                    <button class="add-btn" data-name="كباب دجاج" data-price="9">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بانيه دبل</div>
+                    <div class="item-price">14 د.ل</div>
+                    <button class="add-btn" data-name="بانيه دبل" data-price="14">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">همبرجر دجاج</div>
+                    <div class="item-price">9 د.ل</div>
+                    <button class="add-btn" data-name="همبرجر دجاج" data-price="9">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- كنتتاكي -->
+        <div class="menu-section" id="kentucky">
+            <h2 class="section-title">كنتتاكي</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">3 قطع كنتتاكي (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="3 قطع كنتتاكي" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">6 قطع كنتتاكي (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">39 د.ل</div>
+                    <button class="add-btn" data-name="6 قطع كنتتاكي" data-price="39">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">9 قطع كنتتاكي (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">49 د.ل</div>
+                    <button class="add-btn" data-name="9 قطع كنتتاكي" data-price="49">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">5 قطع ستربس (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="5 قطع ستربس" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">12 قطع كنتتاكي (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">59 د.ل</div>
+                    <button class="add-btn" data-name="12 قطع كنتتاكي" data-price="59">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">15 قطع كنتتاكي (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">69 د.ل</div>
+                    <button class="add-btn" data-name="15 قطع كنتتاكي" data-price="69">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">8 قطع ستربس (بطاطا، سلطة، خبزة، أرز، كول سلو)</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="8 قطع ستربس" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس تويستر (بطاطا، صوص، مخلل)</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس تويستر" data-price="15">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- معجنات حجم صغير -->
+        <div class="menu-section" id="pastries-small">
+            <h2 class="section-title">معجنات حجم صغير</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">بيتزا مارجريتا</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا مارجريتا" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا حارة</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا حارة" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا تن</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا تن" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا خضروات</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا خضروات" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا دجاج</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا دجاج" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا مفروم</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا مفروم" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا فقاع</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا فقاع" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا معتز</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا معتز" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مقلوبه دجاج</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="مقلوبه دجاج" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مقلوبه مفروم</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="مقلوبه مفروم" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مقلوبه جبنه</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="مقلوبه جبنه" data-price="15">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- معجنات حجم كبير -->
+        <div class="menu-section" id="pastries-large">
+            <h2 class="section-title">معجنات حجم كبير</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">بيتزا مارجريتا</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا مارجريتا (كبير)" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا حارة</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا حارة (كبير)" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا تن</div>
+                    <div class="item-price">22 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا تن (كبير)" data-price="22">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتza خضروات</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا خضروات (كبير)" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا دجاج</div>
+                    <div class="item-price">22 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا دجاج (كبير)" data-price="22">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا مفروم</div>
+                    <div class="item-price">22 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا مفروم (كبير)" data-price="22">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا فقاع</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا فقاع (كبير)" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بيتزا معتز</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="بيتزا معتز (كبير)" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">مقلوبه مفروم</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="مقلوبه مفروم (كبير)" data-price="20">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- وجبات -->
+        <div class="menu-section" id="meals">
+            <h2 class="section-title">وجبات</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">وجبة محمر</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="وجبة محمر" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة توستر 7 قطع</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="وجبة توستر 7 قطع" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">نصف دجاج مشوي علي الفحم</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="نصف دجاج مشوي علي الفحم" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة زنجر</div>
+                    <div class="item-price">20 د.ل</div>
+                    <button class="add-btn" data-name="وجبة زنجر" data-price="20">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">نصف دجاج مشوي سادة</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="نصف دجاج مشوي سادة" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة بانية 3 قطع</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="وجبة بانية 3 قطع" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة إستربس 5 قطع</div>
+                    <div class="item-price">18 د.ل</div>
+                    <button class="add-btn" data-name="وجبة إستربس 5 قطع" data-price="18">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة إستربس 8 قطع</div>
+                    <div class="item-price">28 د.ل</div>
+                    <button class="add-btn" data-name="وجبة إستربس 8 قطع" data-price="28">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة همبرجر 3 قطع</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="وجبة همبرجر 3 قطع" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة أطفال</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="وجبة أطفال" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة كبدة جريل</div>
+                    <div class="item-price">35 د.ل</div>
+                    <button class="add-btn" data-name="وجبة كبدة جريل" data-price="35">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة كبدة علي الفحم</div>
+                    <div class="item-price">50 د.ل</div>
+                    <button class="add-btn" data-name="وجبة كبدة علي الفحم" data-price="50">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة شيش 3 أسياخ</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="وجبة شيش 3 أسياخ" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة معتز</div>
+                    <div class="item-price">30 د.ل</div>
+                    <button class="add-btn" data-name="وجبة معتز" data-price="30">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة كباب لحم 3 أسياخ</div>
+                    <div class="item-price">25 د.ل</div>
+                    <button class="add-btn" data-name="وجبة كباب لحم 3 أسياخ" data-price="25">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">وجبة كباب دجاج 3 أسياخ</div>
+                    <div class="item-price">22 د.ل</div>
+                    <button class="add-btn" data-name="وجبة كباب دجاج 3 أسياخ" data-price="22">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- بوكسات -->
+        <div class="menu-section" id="boxes">
+            <h2 class="section-title">بوكسات</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">كومبو بالمشروب</div>
+                    <div class="item-price">1 د.ل</div>
+                    <button class="add-btn" data-name="كومبو بالمشروب" data-price="1">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس بورجر بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس بورجر بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس توستر بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس توستر بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس كرسي بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس كرسي بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس بانيه بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس بانيه بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس ميني زنجر بالمشروب</div>
+                    <div class="item-price">17 د.ل</div>
+                    <button class="add-btn" data-name="بوكس ميني زنجر بالمشروب" data-price="17">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس كباب بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس كباب بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس طابونه بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس طابونه بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس مكسكانو بالمشروب</div>
+                    <div class="item-price">15 د.ل</div>
+                    <button class="add-btn" data-name="بوكس مكسكانو بالمشروب" data-price="15">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس السعادة</div>
+                    <div class="item-price">50 د.ل</div>
+                    <button class="add-btn" data-name="بوكس السعادة" data-price="50">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">بوكس معتز</div>
+                    <div class="item-price">80 د.ل</div>
+                    <button class="add-btn" data-name="بوكس معتز" data-price="80">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- فلافل -->
+        <div class="menu-section" id="falafel">
+            <h2 class="section-title">فلافل</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">سندوتش فلافل</div>
+                    <div class="item-price">3 د.ل</div>
+                    <button class="add-btn" data-name="سندوتش فلافل" data-price="3">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">سندوتش فول</div>
+                    <div class="item-price">3 د.ل</div>
+                    <button class="add-btn" data-name="سندوتش فول" data-price="3">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">سندوتش بطاطا</div>
+                    <div class="item-price">3 د.ل</div>
+                    <button class="add-btn" data-name="سندوتش بطاطا" data-price="3">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">سندوتش مشكل</div>
+                    <div class="item-price">4 د.ل</div>
+                    <button class="add-btn" data-name="سندوتش مشكل" data-price="4">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طبق مخلل</div>
+                    <div class="item-price">3 د.ل</div>
+                    <button class="add-btn" data-name="طبق مخلل" data-price="3">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">5 قطع فلافل</div>
+                    <div class="item-price">1 د.ل</div>
+                    <button class="add-btn" data-name="5 قطع فلافل" data-price="1">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طعمية بالبيض</div>
+                    <div class="item-price">4 د.ل</div>
+                    <button class="add-btn" data-name="طعمية بالبيض" data-price="4">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طبق فول حجم كبير</div>
+                    <div class="item-price">7 د.ل</div>
+                    <button class="add-btn" data-name="طبق فول حجم كبير" data-price="7">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طبق فول حجم صغير</div>
+                    <div class="item-price">5 د.ل</div>
+                    <button class="add-btn" data-name="طبق فول حجم صغير" data-price="5">إضافة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- إضافات -->
+        <div class="menu-section" id="extras">
+            <h2 class="section-title">إضافات</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-name">طبق بطاطا حجم كبير</div>
+                    <div class="item-price">10 د.ل</div>
+                    <button class="add-btn" data-name="طبق بطاطا حجم كبير" data-price="10">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طبق بطاطا حجم صغير</div>
+                    <div class="item-price">5 د.ل</div>
+                    <button class="add-btn" data-name="طبق بطاطا حجم صغير" data-price="5">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">طرف كنتتاكي</div>
+                    <div class="item-price">4 د.ل</div>
+                    <button class="add-btn" data-name="طرف كنتتاكي" data-price="4">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">سلطة كول سلو</div>
+                    <div class="item-price">2 د.ل</div>
+                    <button class="add-btn" data-name="سلطة كول سلو" data-price="2">إضافة</button>
+                </div>
+                <div class="menu-item">
+                    <div class="item-name">كاتشب - مايونيز - صوص حار</div>
+                    <div class="item-price">2 د.ل</div>
+                    <button class="add-btn" data-name="كاتشب - مايونيز - صوص حار" data-price="2">إضافة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="cart-container">
+        <button class="cart-btn" id="cartBtn">🛒</button>
+        <div class="cart-count" id="cartCount">0</div>
+    </div>
+    
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <h2 class="modal-title">تأكيد الطلب</h2>
+            <div id="orderItems"></div>
+            <div class="form-group">
+                <label for="phone">رقم الهاتف</label>
+                <input type="tel" id="phone" placeholder="أدخل رقم هاتفك">
+            </div>
+            <div class="form-group">
+                <label for="address">عنوان السكن</label>
+                <input type="text" id="address" placeholder="أدخل عنوان السكن">
+            </div>
+            <div class="form-group">
+                <label>هل تريد حجز طاولة؟</label>
+                <div>
+                    <input type="radio" id="tableYes" name="tableReservation" value="yes">
+                    <label for="tableYes">نعم</label>
+                    <input type="radio" id="tableNo" name="tableReservation" value="no" checked>
+                    <label for="tableNo">لا</label>
+                </div>
+            </div>
+            <div class="tables-container" id="tablesContainer">
+                <label>اختر رقم الطاولة:</label>
+                <div class="tables-grid" id="tablesGrid">
+                    <!-- Tables will be added dynamically -->
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="cancelOrder">إلغاء</button>
+                <button class="btn btn-primary" id="confirmOrder">تأكيد الطلب</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Category navigation
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const menuSections = document.querySelectorAll('.menu-section');
+            
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const category = button.getAttribute('data-category');
+                    
+                    // Update active button
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Show corresponding section
+                    menuSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === category) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Shopping cart functionality
+            let cart = [];
+            const cartCount = document.getElementById('cartCount');
+            const cartBtn = document.getElementById('cartBtn');
+            const orderModal = document.getElementById('orderModal');
+            const orderItems = document.getElementById('orderItems');
+            const cancelOrder = document.getElementById('cancelOrder');
+            const confirmOrder = document.getElementById('confirmOrder');
+            const tablesContainer = document.getElementById('tablesContainer');
+            const tablesGrid = document.getElementById('tablesGrid');
+            const tableYes = document.getElementById('tableYes');
+            const tableNo = document.getElementById('tableNo');
+            let selectedTable = null;
+            
+            // Create table buttons
+            for (let i = 1; i <= 15; i++) {
+                const tableBtn = document.createElement('button');
+                tableBtn.className = 'table-btn';
+                tableBtn.textContent = `طاولة رقم ${i}`;
+                tableBtn.setAttribute('data-table', i);
+                tableBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.table-btn').forEach(btn => btn.classList.remove('selected'));
+                    tableBtn.classList.add('selected');
+                    selectedTable = i;
+                });
+                tablesGrid.appendChild(tableBtn);
+            }
+            
+            // Table reservation toggle
+            tableYes.addEventListener('change', () => {
+                tablesContainer.style.display = 'block';
+            });
+            
+            tableNo.addEventListener('change', () => {
+                tablesContainer.style.display = 'none';
+                selectedTable = null;
+            });
+            
+            // Add to cart functionality
+            document.querySelectorAll('.add-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const name = button.getAttribute('data-name');
+                    const price = parseFloat(button.getAttribute('data-price'));
+                    
+                    // Check if item already exists in cart
+                    const existingItem = cart.find(item => item.name === name);
+                    
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.push({
+                            name: name,
+                            price: price,
+                            quantity: 1
+                        });
+                    }
+                    
+                    updateCartCount();
+                });
+            });
+            
+            function updateCartCount() {
+                const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                cartCount.textContent = totalItems;
+            }
+            
+            // Open order modal
+            cartBtn.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    alert('سلة المشتريات فارغة. يرجى إضافة بعض الأصناف أولاً.');
+                    return;
+                }
+                
+                // Display order items
+                orderItems.innerHTML = '';
+                let total = 0;
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'order-item';
+                    orderItem.innerHTML = `
+                        <span>${item.name} × ${item.quantity}</span>
+                        <span>${itemTotal} د.ل</span>
+                    `;
+                    
+                    orderItems.appendChild(orderItem);
+                });
+                
+                // Add total
+                const totalElement = document.createElement('div');
+                totalElement.className = 'order-item';
+                totalElement.innerHTML = `
+                    <strong>المجموع</strong>
+                    <strong>${total} د.ل</strong>
+                `;
+                
+                orderItems.appendChild(totalElement);
+                
+                // Show modal
+                orderModal.style.display = 'flex';
+            });
+            
+            // Close modal
+            cancelOrder.addEventListener('click', () => {
+                orderModal.style.display = 'none';
+            });
+            
+            // Confirm order
+            confirmOrder.addEventListener('click', () => {
+                const phone = document.getElementById('phone').value;
+                const address = document.getElementById('address').value;
+                
+                if (!phone || !address) {
+                    alert('يرجى إدخال رقم الهاتف والعنوان');
+                    return;
+                }
+                
+                if (tableYes.checked && !selectedTable) {
+                    alert('يرجى اختيار طاولة');
+                    return;
+                }
+                
+                // Prepare order message
+                let message = `طلب جديد من مطعم معتز%0A`;
+                message += `رقم الهاتف: ${phone}%0A`;
+                message += `العنوان: ${address}%0A`;
+                
+                if (tableYes.checked) {
+                    message += `حجز طاولة: نعم%0A`;
+                    message += `رقم الطاولة: ${selectedTable}%0A`;
+                } else {
+                    message += `حجز طاولة: لا%0A`;
+                }
+                
+                message += `%0Aالطلبات:%0A`;
+                
+                let total = 0;
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    message += `${item.name} - ${item.quantity} × ${item.price} = ${itemTotal} د.ل%0A`;
+                });
+                
+                message += `%0Aالمجموع الكلي: ${total} د.ل`;
+                
+                // Send via WhatsApp
+                const whatsappNumber = '+218927291013';
+                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
+                
+                // Reset cart and close modal
+                cart = [];
+                updateCartCount();
+                orderModal.style.display = 'none';
+                document.getElementById('phone').value = '';
+                document.getElementById('address').value = '';
+                tableNo.checked = true;
+                tablesContainer.style.display = 'none';
+                selectedTable = null;
+                
+                // Open WhatsApp
+                window.open(whatsappUrl, '_blank');
+            });
+        });
+    </script>
+</body>
+</html>
